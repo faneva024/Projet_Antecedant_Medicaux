@@ -36,6 +36,11 @@
     </context-param>
 
     <context-param>
+        <param-name>qrCodeRoot</param-name>
+        <param-value>C:/cdn/patient</param-value>
+    </context-param>
+
+    <context-param>
         <param-name>prefix</param-name>
         <param-value>/WEB-INF/views/</param-value>
     </context-param>
