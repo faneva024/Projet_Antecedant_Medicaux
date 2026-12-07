@@ -11,12 +11,12 @@
         th { background: #2563eb; color: white; }
         .actions { white-space: nowrap; }
         .btn { display: inline-block; padding: 6px 10px; text-decoration: none; border-radius: 4px; }
-        .new { background: #5785e7; color: white; }
-        .edit { background: #6791eb; color: white; }
+        .new { background: #16a34a; color: white; }
+        .edit { background: #d97706; color: white; }
         .delete { background: #dc2626; color: white; border: none; cursor: pointer; }
         tbody tr[data-href] { cursor: pointer; }
         tbody tr[data-href]:hover { background: #eff6ff; }
-        tbody tr[data-href]:focus-visible { outline: 2px solid #678ee3; outline-offset: -2px; }
+        tbody tr[data-href]:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
     </style>
 </head>
 <body>
@@ -26,6 +26,7 @@
     <table>
         <thead>
             <tr>
+                <th>ID</th>
                 <th>Nom</th>
                 <th>Prénom</th>
                 <th>Date de naissance</th>
@@ -43,6 +44,7 @@
                 for (model.Patient patient : patients) {
         %>
             <tr data-href="${pageContext.request.contextPath}/patient/view?id=<%= patient.getId() %>" tabindex="0" role="link">
+                <td><%= patient.getId() %></td>
                 <td><%= patient.getNom() %></td>
                 <td><%= patient.getPrenom() %></td>
                 <td><%= patient.getDateNaissance() %></td>

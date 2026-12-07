@@ -89,11 +89,43 @@ public class PatientController {
 
         int deletedRows = patientService.delete(id);
         if (deletedRows > 0) {
-            delete(id, servletContext);
+            deletePatientFiles(id, servletContext);
         }
         return list();
     }
 
+    private void deletePatientFiles(Long id, ServletContext servletContext) throws IOException {
+        String configuredRoot = servletContext.getInitParameter("qrCodeRoot");
+        if (configuredRoot == null || configuredRoot.trim().isEmpty()) {
+            throw new IllegalStateException("Le paramètre qrCodeRoot est absent du web.xml.");
+        }
+
+        Path root = Paths.get(configuredRoot).toAbsolutePath().normalize();
+        Path patientDirectory = root.resolve(id.toString()).normalize();
+
+        if (!patientDirectory.startsWith(root) || patientDirectory.equals(root)) {
+            throw new IllegalArgumentException("Le dossier du patient est invalide.");
+        }
+
+        if (Files.exists(patientDirectory, LinkOption.NOFOLLOW_LINKS)) {
+            Files.walkFileTree(patientDirectory, new SimpleFileVisitor<Path>() {
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
+                    Files.delete(file);
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult postVisitDirectory(Path directory, IOException error) throws IOException {
+                    if (error != null) {
+                        throw error;
+                    }
+                    Files.delete(directory);
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        }
+    }
 
     @ApiRest
     @UrlMapping(value = "/api/patients", METHOD = "GET")
