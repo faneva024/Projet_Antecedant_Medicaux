@@ -8,13 +8,13 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.util.List;
 
 import jakarta.servlet.ServletContext;
 import org.springframework.beans.factory.annotation.*;
-import annotations.*;
+import annotations.Controllers;
+import annotations.UrlMapping;
 import models.ModelView;
-import model.Patient;
+import model.Utilisateur;
 import service.PatientService;
 
 @Controllers
@@ -37,16 +37,24 @@ public class PatientController {
 
     @UrlMapping(value = "/patient/new", METHOD = "GET")
     public ModelView form() {
-        return patientForm(new Patient(), false, null);
+        return patientForm(new Utilisateur(), false, null);
     }
 
     @UrlMapping(value = "/patient/create", METHOD = "POST")
-    public ModelView create(Patient patient) {
-        if (patientService.existsDuplicate(patient)) {
-            return patientForm(patient, false,
+    public ModelView create(Utilisateur utilisateur) {
+        if (patientService.existsDuplicate(utilisateur)) {
+            return patientForm(utilisateur, false,
                     "Un patient avec le même nom, prénom et date de naissance existe déjà.");
         }
-        patientService.insert(patient);
+        if (patientService.existsDuplicateAccount(utilisateur)) {
+            return patientForm(utilisateur, false,
+                    "Cet identifiant ou cette adresse email est déjà utilisé.");
+        }
+        try {
+            patientService.insert(utilisateur);
+        } catch (IllegalArgumentException error) {
+            return patientForm(utilisateur, false, error.getMessage());
+        }
         return list();
     }
 
@@ -62,19 +70,34 @@ public class PatientController {
         return mv;
     }
 
+    @UrlMapping(value = "/patient/public/view", METHOD = "GET")
+    public ModelView publicView(Long id) {
+        ModelView mv = new ModelView("patient_detail");
+        mv.addAttribute("patient", id == null ? null : patientService.findById(id));
+        return mv;
+    }
+
     @UrlMapping(value = "/patient/update", METHOD = "POST")
-    public ModelView update(Patient patient) {
-        if (patientService.existsDuplicate(patient)) {
-            return patientForm(patient, true,
+    public ModelView update(Utilisateur utilisateur) {
+        if (patientService.existsDuplicate(utilisateur)) {
+            return patientForm(utilisateur, true,
                     "Un autre patient avec le même nom, prénom et date de naissance existe déjà.");
         }
-        patientService.update(patient);
+        if (patientService.existsDuplicateAccount(utilisateur)) {
+            return patientForm(utilisateur, true,
+                    "Cet identifiant ou cette adresse email est déjà utilisé.");
+        }
+        try {
+            patientService.update(utilisateur);
+        } catch (IllegalArgumentException error) {
+            return patientForm(utilisateur, true, error.getMessage());
+        }
         return list();
     }
 
-    private ModelView patientForm(Patient patient, boolean isEdit, String error) {
+    private ModelView patientForm(Utilisateur utilisateur, boolean isEdit, String error) {
         ModelView mv = new ModelView("patient_form");
-        mv.addAttribute("patient", patient);
+        mv.addAttribute("patient", utilisateur);
         mv.addAttribute("sexes", patientService.findAllSexes());
         mv.addAttribute("isEdit", isEdit);
         mv.addAttribute("error", error);
@@ -127,9 +150,4 @@ public class PatientController {
         }
     }
 
-    @ApiRest
-    @UrlMapping(value = "/api/patients", METHOD = "GET")
-    public List<Patient> getAll() {
-        return patientService.findAll();
-    }
 }

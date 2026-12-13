@@ -1,7 +1,11 @@
 package model;
 
-public class Patient {
+public class Utilisateur {
     private long id;
+    private String identifiant;
+    private String email;
+    private String passwordHash;
+    private Role role;
     private String nom;
     private String prenom;
     private String dateNaissance;
@@ -9,11 +13,22 @@ public class Patient {
     private String adresse;
     private int sexeId;
     private String sexeLibelle;
-
-    public Patient() {}
+    private String motDePasse;
 
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }
+
+    public String getIdentifiant() { return identifiant; }
+    public void setIdentifiant(String identifiant) { this.identifiant = identifiant; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
+    public Role getRole() { return role; }
+    public void setRole(Role role) { this.role = role; }
 
     public String getNom() { return nom; }
     public void setNom(String nom) { this.nom = nom; }
@@ -35,4 +50,7 @@ public class Patient {
 
     public String getSexeLibelle() { return sexeLibelle; }
     public void setSexeLibelle(String sexeLibelle) { this.sexeLibelle = sexeLibelle; }
+
+    public String getMotDePasse() { return motDePasse; }
+    public void setMotDePasse(String motDePasse) { this.motDePasse = motDePasse; }
 }

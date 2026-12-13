@@ -1,6 +1,9 @@
 @echo off
 setlocal enabledelayedexpansion
 
+set "APP_DIR=%~dp0"
+cd /d "%APP_DIR%"
+
 set "PATH=%PATH%;%SystemRoot%\System32;%SystemRoot%"
 
 :: ==============================
@@ -17,6 +20,14 @@ set "BUILD_DIR=build"
 set "LIB_DIR=lib"
 set "WEB_DIR=src\main\webapp"
 set "EXCLUDED_JARS=servlet-api.jar jakarta.servlet-api-6.0.0.jar spring-aop-6.1.12.jar spring-beans-6.1.12.jar spring-context-6.1.12.jar spring-core-6.1.12.jar spring-jcl-6.1.12.jar spring-web-6.1.12.jar spring-expression-6.0.11.jar"
+
+:: L'application Java lit la configuration RabbitMQ partagee avec le worker.
+set "AUTONOME_ENV=%APP_DIR%..\Autonome\.env"
+if not exist "%AUTONOME_ENV%" (
+    echo ERREUR : fichier de configuration introuvable : "%AUTONOME_ENV%"
+    exit /b 1
+)
+set "RABBITMQ_CONFIG_FILE=%AUTONOME_ENV%"
 
 echo === 1. Arret de Tomcat (Obligatoire avant nettoyage sous Windows) ===
 call "%TOMCAT_HOME%\bin\shutdown.bat" >nul 2>&1
