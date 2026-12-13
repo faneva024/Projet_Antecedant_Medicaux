@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_5_0.xsd"
+         version="5.0">
+
+    <context-param>
+        <param-name>contextConfigLocation</param-name>
+        <param-value>/WEB-INF/application.xml</param-value>
+    </context-param>
+    <context-param>
+        <param-name>Controllers</param-name>
+        <param-value>controller</param-value>
+    </context-param>
+    <context-param>
+        <param-name>sessionName</param-name>
+        <param-value>user</param-value>
+    </context-param>
+    <context-param>
+        <param-name>sessionRoleName</param-name>
+        <param-value>role</param-value>
+    </context-param>
+    <context-param>
+        <param-name>qrCodeRoot</param-name>
+        <param-value>C:/cdn/patient</param-value>
+    </context-param>
+    <context-param>
+        <param-name>prefix</param-name>
+        <param-value>/WEB-INF/views/</param-value>
+    </context-param>
+    <context-param>
+        <param-name>suffix</param-name>
+        <param-value>.jsp</param-value>
+    </context-param>
+
+    <filter>
+        <filter-name>RoleFilter</filter-name>
+        <filter-class>security.RoleFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>RoleFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <listener>
+        <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+    </listener>
+    <listener>
+        <listener-class>listener.FrameworkContextListener</listener-class>
+    </listener>
+
+    <servlet>
+        <servlet-name>AuthentificationServlet</servlet-name>
+        <servlet-class>security.AuthentificationServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>PatientQrServlet</servlet-name>
+        <servlet-class>security.PatientQrServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>FrontController</servlet-name>
+        <servlet-class>controllers.FrontServletController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AuthentificationServlet</servlet-name>
+        <url-pattern>/login</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>AuthentificationServlet</servlet-name>
+        <url-pattern>/logout</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>PatientQrServlet</servlet-name>
+        <url-pattern>/qr/patient</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>FrontController</servlet-name>
+        <url-pattern>/</url-pattern>
+    </servlet-mapping>
+
+</web-app>

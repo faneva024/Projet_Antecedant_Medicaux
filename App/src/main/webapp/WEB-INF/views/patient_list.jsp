@@ -22,6 +22,9 @@
 <body>
     <h1>Gestion des patients</h1>
     <p><a class="btn new" href="${pageContext.request.contextPath}/patient/new">Ajouter un patient</a></p>
+    <form action="${pageContext.request.contextPath}/logout" method="post">
+        <button type="submit">Se déconnecter</button>
+    </form>
 
     <table>
         <thead>
@@ -38,10 +41,10 @@
         </thead>
         <tbody>
         <%
-            java.util.List<model.Patient> patients =
-                    (java.util.List<model.Patient>) request.getAttribute("patients");
+            java.util.List<model.Utilisateur> patients =
+                    (java.util.List<model.Utilisateur>) request.getAttribute("patients");
             if (patients != null) {
-                for (model.Patient patient : patients) {
+                for (model.Utilisateur patient : patients) {
         %>
             <tr data-href="${pageContext.request.contextPath}/patient/view?id=<%= patient.getId() %>" tabindex="0" role="link">
                 <td><%= patient.getId() %></td>

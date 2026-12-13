@@ -13,7 +13,9 @@
     }
 %>
 <%
-    model.Patient patient = (model.Patient) request.getAttribute("patient");
+    model.Utilisateur patient = (model.Utilisateur) request.getAttribute("patient");
+    String role = request.getSession(false) == null
+            ? null : (String) request.getSession(false).getAttribute("role");
 %>
 <!DOCTYPE html>
 <html lang="fr">
@@ -31,8 +33,14 @@
 <body>
 <% if (patient == null) { %>
     <h1>Patient introuvable</h1>
+<% } else if ("MEDECIN".equals(role)) { %>
+    <h1>QR code du patient</h1>
+    <p>Scannez ce code pour ouvrir le lien sécurisé vers la fiche.</p>
+    <img src="${pageContext.request.contextPath}/qr/patient?id=<%= patient.getId() %>"
+         alt="QR code du patient" width="300" height="300">
+    <p>Si le QR code n’apparaît pas, vérifiez que le générateur l’a créé.</p>
 <% } else { %>
-    <h1>Fiche du patient</h1>
+    <h1>Ma fiche</h1>
     <dl>
         <dt>ID</dt><dd><%= patient.getId() %></dd>
         <dt>Nom</dt><dd><%= escapeHtml(patient.getNom()) %></dd>
@@ -43,6 +51,13 @@
         <dt>Sexe</dt><dd><%= escapeHtml(patient.getSexeLibelle()) %></dd>
     </dl>
 <% } %>
-    <a href="${pageContext.request.contextPath}/patient">Retour à la liste</a>
+    <% if ("MEDECIN".equals(role)) { %>
+        <a href="${pageContext.request.contextPath}/patient">Retour à la liste</a>
+    <% } %>
+    <% if (role != null) { %>
+        <form action="${pageContext.request.contextPath}/logout" method="post">
+            <button type="submit">Se déconnecter</button>
+        </form>
+    <% } %>
 </body>
 </html>
