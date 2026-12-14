@@ -47,9 +47,6 @@
         <label for="dateNaissance">Date de naissance</label>
         <input id="dateNaissance" type="date" name="dateNaissance" value="<%= patient.getDateNaissance() == null ? "" : patient.getDateNaissance() %>" required>
 
-        <label for="identifiant">Identifiant de connexion</label>
-        <input id="identifiant" type="text" name="identifiant" value="<%= patient.getIdentifiant() == null ? "" : patient.getIdentifiant().replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;") %>" required maxlength="100">
-
         <label for="email">Email</label>
         <input id="email" type="email" name="email" value="<%= patient.getEmail() == null ? "" : patient.getEmail().replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;") %>" required maxlength="254">
 

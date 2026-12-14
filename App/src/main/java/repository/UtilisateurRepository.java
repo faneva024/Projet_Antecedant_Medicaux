@@ -18,21 +18,20 @@ public class UtilisateurRepository {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    public Utilisateur findByIdentifiant(String identifiant) {
+    public Utilisateur findByEmail(String email) {
         String sql = "SELECT u.*, r.code AS role_code, s.libelle AS sexe_libelle "
                    + "FROM utilisateur u "
                    + "JOIN role_utilisateur r ON r.id = u.role_id "
                    + "LEFT JOIN sexe s ON s.id = u.sexe_id "
-                   + "WHERE u.identifiant = ?";
-        List<Utilisateur> utilisateurs = jdbcTemplate.query(sql, new UtilisateurMapper(), identifiant);
+                   + "WHERE LOWER(u.email) = LOWER(?)";
+        List<Utilisateur> utilisateurs = jdbcTemplate.query(sql, new UtilisateurMapper(), email);
         return utilisateurs.isEmpty() ? null : utilisateurs.get(0);
     }
 
-    public boolean existsCredentials(String identifiant, String email, long excludedUserId) {
+    public boolean existsEmail(String email, long excludedUserId) {
         Integer matches = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM utilisateur WHERE (identifiant = ? OR email = ?) AND id <> ?",
-                Integer.class, identifiant == null ? null : identifiant.trim(),
-                email == null ? null : email.trim(), excludedUserId);
+                "SELECT COUNT(*) FROM utilisateur WHERE LOWER(email) = LOWER(?) AND id <> ?",
+                Integer.class, email == null ? null : email.trim(), excludedUserId);
         return matches != null && matches > 0;
     }
 
@@ -41,7 +40,6 @@ public class UtilisateurRepository {
         public Utilisateur mapRow(ResultSet rs, int rowNum) throws SQLException {
             Utilisateur utilisateur = new Utilisateur();
             utilisateur.setId(rs.getLong("id"));
-            utilisateur.setIdentifiant(rs.getString("identifiant"));
             utilisateur.setEmail(rs.getString("email"));
             utilisateur.setPasswordHash(rs.getString("password_hash"));
             utilisateur.setRole(Role.valueOf(rs.getString("role_code")));

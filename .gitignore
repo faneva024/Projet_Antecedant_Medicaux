@@ -1,0 +1,5 @@
+Autonome/.env
+PHP/.env
+App/build/
+App/AntecedantMedical.war
+.vscode/

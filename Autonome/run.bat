@@ -11,10 +11,10 @@ if not exist "%PYTHON%" (
 )
 
 echo ========================================
-echo   GENERATION DES QR CODES PATIENTS
+echo   ECOUTE RABBITMQ - QR CODES PATIENTS
 echo ========================================
 
-"%PYTHON%" generate_qrcodes.py
+"%PYTHON%" -u generate_qrcodes.py
 
 echo.
 echo ========================================

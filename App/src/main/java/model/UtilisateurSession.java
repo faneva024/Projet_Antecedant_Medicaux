@@ -6,16 +6,16 @@ public class UtilisateurSession implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private final long id;
-    private final String identifiant;
+    private final String email;
     private final Role role;
 
-    public UtilisateurSession(long id, String identifiant, Role role) {
+    public UtilisateurSession(long id, String email, Role role) {
         this.id = id;
-        this.identifiant = identifiant;
+        this.email = email;
         this.role = role;
     }
 
     public long getId() { return id; }
-    public String getIdentifiant() { return identifiant; }
+    public String getEmail() { return email; }
     public Role getRole() { return role; }
 }

@@ -55,9 +55,9 @@ public class AuthentificationServlet extends HttpServlet {
                 ? new char[0] : request.getParameter("motDePasse").toCharArray();
         try {
             UtilisateurSession user = authentificationService.authentifier(
-                    request.getParameter("identifiant"), password);
+                    request.getParameter("email"), password);
             if (user == null) {
-                request.setAttribute("error", "Identifiant ou mot de passe incorrect.");
+                request.setAttribute("error", "Email ou mot de passe incorrect.");
                 request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
                 return;
             }

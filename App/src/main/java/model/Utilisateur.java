@@ -2,7 +2,6 @@ package model;
 
 public class Utilisateur {
     private long id;
-    private String identifiant;
     private String email;
     private String passwordHash;
     private Role role;
@@ -17,9 +16,6 @@ public class Utilisateur {
 
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }
-
-    public String getIdentifiant() { return identifiant; }
-    public void setIdentifiant(String identifiant) { this.identifiant = identifiant; }
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }

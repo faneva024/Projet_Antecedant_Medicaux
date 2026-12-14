@@ -24,8 +24,8 @@
         <p class="error" role="alert"><%= request.getAttribute("error") %></p>
     <% } %>
     <form action="${pageContext.request.contextPath}/login" method="post">
-        <label for="identifiant">Identifiant</label>
-        <input id="identifiant" name="identifiant" type="text" required autocomplete="username">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="username">
         <label for="motDePasse">Mot de passe</label>
         <div class="password-field">
             <input id="motDePasse" name="motDePasse" type="password" required autocomplete="current-password">
