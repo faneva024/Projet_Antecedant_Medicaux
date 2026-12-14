@@ -48,7 +48,7 @@ public class PatientController {
         }
         if (patientService.existsDuplicateAccount(utilisateur)) {
             return patientForm(utilisateur, false,
-                    "Cet identifiant ou cette adresse email est déjà utilisé.");
+                    "Cette adresse email est déjà utilisée.");
         }
         try {
             patientService.insert(utilisateur);
@@ -85,7 +85,7 @@ public class PatientController {
         }
         if (patientService.existsDuplicateAccount(utilisateur)) {
             return patientForm(utilisateur, true,
-                    "Cet identifiant ou cette adresse email est déjà utilisé.");
+                    "Cette adresse email est déjà utilisée.");
         }
         try {
             patientService.update(utilisateur);

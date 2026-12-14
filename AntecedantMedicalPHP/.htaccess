@@ -1,0 +1,6 @@
+SetEnv DB_HOST localhost
+SetEnv DB_PORT 3306
+SetEnv DB_NAME projet_sante
+SetEnv DB_USER root
+SetEnv DB_PASSWORD ""
+SetEnv APP_REQUIRE_HTTPS 0

@@ -1,0 +1,69 @@
+Projet Antecedant Medical
+=========================
+
+Flux QR
+-------
+
+Lorsqu'un patient est créé ou supprimé, Java écrit un événement dans la table
+`qr_queue_outbox`, puis un dispatcher publie cet événement dans RabbitMQ.
+`Autonome/generate_qrcodes.py` écoute la queue, génère ou supprime le QR code,
+et acquitte le message. Les événements restent en base lorsque RabbitMQ est
+indisponible.
+
+Configuration RabbitMQ
+----------------------
+
+Copiez `Autonome/.env.example` vers `Autonome/.env`, remplacez les valeurs
+exemple, puis installez les dépendances Python :
+
+```cmd
+cd Autonome
+python -m pip install -r requirements.txt
+```
+
+Avec Docker Desktop, démarrez RabbitMQ avec `start_rabbitmq.bat`, puis lancez
+`run.bat` pour démarrer le worker.
+
+Page PHP
+--------
+
+Le dossier `AntecedantMedicalPHP` contient la connexion, la fiche patient et la
+déconnexion.
+La connexion utilise uniquement l'adresse email et le mot de passe.
+Copiez-le dans `C:/xampp/htdocs/AntecedantMedicalPHP`, puis créez dans ce
+dossier un fichier `.htaccess` avec les variables suivantes pour utiliser la
+même base `projet_sante` :
+
+```apache
+SetEnv DB_HOST localhost
+SetEnv DB_PORT 3306
+SetEnv DB_NAME projet_sante
+SetEnv DB_USER root
+SetEnv DB_PASSWORD ""
+SetEnv APP_REQUIRE_HTTPS 0
+```
+
+Apache doit écouter sur un port différent de Tomcat. Pour XAMPP, utilisez le
+port 80 dans `C:/xampp/apache/conf/httpd.conf` :
+
+```apache
+Listen 80
+ServerName localhost:80
+```
+
+Redémarrez Apache après ces modifications. La page PHP est disponible à l'URL :
+
+```text
+http://192.168.0.102/AntecedantMedicalPHP/patient.php?id={id}
+```
+
+Dans `Autonome/.env`, `PATIENT_WEB_URL` doit contenir cette URL avec `{id}`.
+Le PHP vérifie les rôles Java et le format PBKDF2 partagé.
+
+Migration de la base
+--------------------
+
+Pour une base neuve, utilisez `App/database/base.sql`. Pour une base existante
+qui contient encore la colonne `utilisateur.identifiant`, exécutez une fois
+`App/database/migration_email_login.sql` après sauvegarde. Les comptes seront
+connectés avec `email` au lieu de `identifiant`.

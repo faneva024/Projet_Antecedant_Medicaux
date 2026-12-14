@@ -26,7 +26,6 @@ CREATE TABLE sexe (
 
 CREATE TABLE utilisateur (
     id BIGINT NOT NULL AUTO_INCREMENT,
-    identifiant VARCHAR(100) NOT NULL,
     email VARCHAR(254) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role_id INT NOT NULL,
@@ -37,7 +36,6 @@ CREATE TABLE utilisateur (
     adresse TEXT,
     sexe_id INT,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_utilisateur_identifiant (identifiant),
     UNIQUE KEY uq_utilisateur_email (email),
     KEY ix_utilisateur_role (role_id),
     CONSTRAINT fk_utilisateur_role
@@ -76,15 +74,15 @@ INSERT INTO sexe (id, libelle) VALUES
     (2, 'Féminin');
 
 -- Comptes réservés aux tests locaux : le mot de passe des deux est
--- identique à l'identifiant. Changez-les avant tout autre usage.
+-- identique au nom de compte avant le domaine. Changez-les avant tout autre usage.
 INSERT INTO utilisateur
-    (id, identifiant, email, password_hash, role_id, nom, prenom,
+    (id, email, password_hash, role_id, nom, prenom,
      date_naissance, telephone, adresse, sexe_id)
 VALUES
-    (1, 'medecin', 'medecin@gmail.com',
+    (1, 'medecin@gmail.com',
      'pbkdf2$310000$AAECAwQFBgcICQoLDA0ODw==$jtrDeFnTKIE91osz3AWr3F7DFDBZqMtAkW1Mkm2U7/8=',
      1, NULL, NULL, NULL, NULL, NULL, NULL),
-    (2, 'patient', 'patient@gmail.com',
+    (2, 'patient@gmail.com',
      'pbkdf2$310000$AAECAwQFBgcICQoLDA0ODw==$jo330IlUv9xRHnYI17iJRsCdf1vSaSi21mF02psRQ9U=',
      2, 'Rakoto', 'Jean', '1990-04-15', '0340000001', 'Antananarivo', 1);
 

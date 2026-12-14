@@ -67,22 +67,21 @@ public class PatientRepository {
 
     public long insert(Utilisateur utilisateur, String passwordHash) {
         String sql = "INSERT INTO utilisateur "
-                   + "(identifiant, email, password_hash, role_id, nom, prenom, date_naissance, "
+                   + "(email, password_hash, role_id, nom, prenom, date_naissance, "
                    + "telephone, adresse, sexe_id) "
-                   + "VALUES (?, ?, ?, (SELECT id FROM role_utilisateur WHERE code = ?), ?, ?, ?, ?, ?, ?)";
+                   + "VALUES (?, ?, (SELECT id FROM role_utilisateur WHERE code = ?), ?, ?, ?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-            statement.setString(1, utilisateur.getIdentifiant().trim());
-            statement.setString(2, utilisateur.getEmail().trim());
-            statement.setString(3, passwordHash);
-            statement.setString(4, PATIENT_ROLE);
-            statement.setString(5, utilisateur.getNom());
-            statement.setString(6, utilisateur.getPrenom());
-            statement.setDate(7, Date.valueOf(utilisateur.getDateNaissance()));
-            statement.setString(8, utilisateur.getTelephone());
-            statement.setString(9, utilisateur.getAdresse());
-            statement.setInt(10, utilisateur.getSexeId());
+            statement.setString(1, utilisateur.getEmail().trim());
+            statement.setString(2, passwordHash);
+            statement.setString(3, PATIENT_ROLE);
+            statement.setString(4, utilisateur.getNom());
+            statement.setString(5, utilisateur.getPrenom());
+            statement.setDate(6, Date.valueOf(utilisateur.getDateNaissance()));
+            statement.setString(7, utilisateur.getTelephone());
+            statement.setString(8, utilisateur.getAdresse());
+            statement.setInt(9, utilisateur.getSexeId());
             return statement;
         }, keyHolder);
 
@@ -94,12 +93,12 @@ public class PatientRepository {
     }
 
     public void update(Utilisateur utilisateur, String passwordHash) {
-        String sql = "UPDATE utilisateur SET identifiant = ?, email = ?, "
+        String sql = "UPDATE utilisateur SET email = ?, "
                    + "password_hash = COALESCE(?, password_hash), nom = ?, prenom = ?, "
                    + "date_naissance = ?, telephone = ?, adresse = ?, sexe_id = ? "
                    + "WHERE id = ? AND role_id = (SELECT id FROM role_utilisateur WHERE code = ?)";
-        jdbcTemplate.update(sql, utilisateur.getIdentifiant().trim(),
-                utilisateur.getEmail().trim(), passwordHash, utilisateur.getNom(), utilisateur.getPrenom(),
+        jdbcTemplate.update(sql, utilisateur.getEmail().trim(), passwordHash,
+                utilisateur.getNom(), utilisateur.getPrenom(),
                 Date.valueOf(utilisateur.getDateNaissance()), utilisateur.getTelephone(),
                 utilisateur.getAdresse(), utilisateur.getSexeId(), utilisateur.getId(), PATIENT_ROLE);
     }
@@ -127,7 +126,6 @@ public class PatientRepository {
         public Utilisateur mapRow(ResultSet rs, int rowNum) throws SQLException {
             Utilisateur utilisateur = new Utilisateur();
             utilisateur.setId(rs.getLong("id"));
-            utilisateur.setIdentifiant(rs.getString("identifiant"));
             utilisateur.setEmail(rs.getString("email"));
             utilisateur.setPasswordHash(rs.getString("password_hash"));
             utilisateur.setNom(rs.getString("nom"));

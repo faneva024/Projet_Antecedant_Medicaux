@@ -38,8 +38,7 @@ public class PatientService {
     }
 
     public boolean existsDuplicateAccount(Utilisateur utilisateur) {
-        return utilisateurRepository.existsCredentials(utilisateur.getIdentifiant(),
-                utilisateur.getEmail(), utilisateur.getId());
+        return utilisateurRepository.existsEmail(utilisateur.getEmail(), utilisateur.getId());
     }
 
     @Transactional
@@ -76,9 +75,8 @@ public class PatientService {
     }
 
     private void validateAccount(Utilisateur utilisateur, boolean requirePassword) {
-        if (utilisateur.getIdentifiant() == null || utilisateur.getIdentifiant().trim().isEmpty()
-                || utilisateur.getEmail() == null || utilisateur.getEmail().trim().isEmpty()) {
-            throw new IllegalArgumentException("L'identifiant et l'email sont obligatoires.");
+        if (utilisateur.getEmail() == null || utilisateur.getEmail().trim().isEmpty()) {
+            throw new IllegalArgumentException("L'email est obligatoire.");
         }
         if (utilisateur.getNom() == null || utilisateur.getNom().trim().isEmpty()
                 || utilisateur.getPrenom() == null || utilisateur.getPrenom().trim().isEmpty()
