@@ -1,4 +1,3 @@
-
 @echo off
 cd /d "%~dp0"
 
@@ -14,7 +13,7 @@ echo ========================================
 echo   ECOUTE RABBITMQ - QR CODES PATIENTS
 echo ========================================
 
-"%PYTHON%" -u generate_qrcodes.py
+"%PYTHON%" -u generate_qrcodes.py %*
 
 echo.
 echo ========================================

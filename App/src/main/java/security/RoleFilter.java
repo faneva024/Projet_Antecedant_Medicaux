@@ -14,7 +14,9 @@ import jakarta.servlet.http.HttpSession;
 import model.Role;
 import model.UtilisateurSession;
 
+
 public class RoleFilter implements Filter {
+    
     private String userSessionName;
     private String roleSessionName;
 
@@ -63,7 +65,11 @@ public class RoleFilter implements Filter {
                 httpResponse.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
                 return;
             }
-            if (user.getRole() != Role.MEDECIN) {
+            // Un medecin voit tous les QR codes ; un patient ne voit que le sien.
+            boolean autorise = user.getRole() == Role.MEDECIN
+                    || (user.getRole() == Role.PATIENT
+                        && String.valueOf(user.getId()).equals(httpRequest.getParameter("id")));
+            if (!autorise) {
                 httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN);
                 return;
             }

@@ -15,6 +15,7 @@ import annotations.Controllers;
 import annotations.UrlMapping;
 import models.ModelView;
 import model.Utilisateur;
+import service.ConsultationService;
 import service.PatientService;
 
 @Controllers
@@ -22,6 +23,9 @@ public class PatientController {
 
     @Autowired
     private PatientService patientService;
+
+    @Autowired
+    private ConsultationService consultationService;
 
     @UrlMapping(value = "/", METHOD = "GET")
     public ModelView accueil() {
@@ -67,6 +71,9 @@ public class PatientController {
     public ModelView view(Long id) {
         ModelView mv = new ModelView("patient_detail");
         mv.addAttribute("patient", id == null ? null : patientService.findById(id));
+        if (id != null) {
+            mv.addAttribute("consultations", consultationService.findByPatientId(id));
+        }
         return mv;
     }
 

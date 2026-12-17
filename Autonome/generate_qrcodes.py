@@ -3,7 +3,9 @@
 
 import json
 import os
+import re
 import shutil
+import socket
 import sys
 import time
 import ssl
@@ -12,6 +14,29 @@ from pathlib import Path
 import pika
 import qrcode
 from dotenv import load_dotenv
+
+
+# Memorise la derniere adresse utilisee pour les QR codes (a cote de ce script).
+STATE_FILE = Path(__file__).resolve().parent / ".last_qr_url"
+
+
+def detect_lan_ip():
+    """Adresse IP du PC sur le reseau local (celle de la carte qui a la passerelle par defaut)."""
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        # En UDP, connect() n'envoie aucune donnee : il sert seulement a choisir la carte reseau.
+        probe.connect(("10.255.255.255", 1))
+        address = probe.getsockname()[0]
+    except OSError:
+        address = ""
+    finally:
+        probe.close()
+    if not address or address.startswith("127."):
+        try:
+            address = socket.gethostbyname(socket.gethostname())
+        except OSError:
+            address = ""
+    return "" if address.startswith("127.") else address
 
 
 def load_config(env_path=".env"):
@@ -40,6 +65,17 @@ def load_config(env_path=".env"):
     web_url = os.getenv("PATIENT_WEB_URL", "").strip()
     if "{id}" not in web_url:
         raise ValueError("PATIENT_WEB_URL doit contenir le marqueur {id}.")
+
+    # {host} = adresse du PC : PATIENT_HOST si elle est renseignee, sinon detection automatique.
+    if "{host}" in web_url:
+        host = os.getenv("PATIENT_HOST", "").strip() or detect_lan_ip()
+        if not host:
+            raise ValueError(
+                "Impossible de détecter l'adresse IP du PC. Renseignez PATIENT_HOST dans .env."
+            )
+        if not re.fullmatch(r"[A-Za-z0-9.-]+", host):
+            raise ValueError("PATIENT_HOST ne doit contenir que des lettres, chiffres, points et tirets.")
+        web_url = web_url.replace("{host}", host)
 
     try:
         port = int(os.getenv("RABBITMQ_PORT", "5672"))
@@ -77,7 +113,55 @@ def generate_qr(content, out_path):
     qr.add_data(content)
     qr.make(fit=True)
     image = qr.make_image(fill_color="black", back_color="white")
-    image.save(out_path, format="JPEG", quality=90)
+    # On ecrit dans un fichier temporaire puis on remplace : l'application ne lit jamais
+    # un QR code a moitie ecrit.
+    temporary_path = out_path.with_name(out_path.name + ".tmp")
+    image.save(temporary_path, format="JPEG", quality=90)
+    temporary_path.replace(out_path)
+
+
+def list_existing_qr_ids(cdn_root):
+    """Identifiants des patients qui ont deja un QR code dans le dossier CDN."""
+    root = Path(cdn_root)
+    ids = []
+    if not root.is_dir():
+        return ids
+    for directory in root.iterdir():
+        if directory.is_symlink() or not directory.is_dir() or not directory.name.isdecimal():
+            continue
+        if (directory / "qrcode" / f"{directory.name}-qrcode.jpeg").is_file():
+            ids.append(int(directory.name))
+    return sorted(ids)
+
+
+def refresh_existing_qr(config, force=False):
+    """Regenere les QR codes existants quand l'adresse du site a change (ou si force=True)."""
+    current_url = config["web_url"]
+    previous_url = ""
+    if STATE_FILE.is_file():
+        previous_url = STATE_FILE.read_text(encoding="utf-8").strip()
+
+    if not force and previous_url == current_url:
+        print("[QR] L'adresse n'a pas changé : les QR codes existants sont à jour.")
+        return
+
+    ids = list_existing_qr_ids(config["cdn_root"])
+    if previous_url:
+        print(f"[QR] Adresse modifiée ({previous_url} -> {current_url}).")
+    print(f"[QR] Régénération de {len(ids)} QR code(s) existant(s)...")
+    errors = 0
+    for patient_id in ids:
+        content = current_url.replace("{id}", str(patient_id))
+        try:
+            generate_qr(content, build_qr_path(config["cdn_root"], patient_id))
+        except (OSError, qrcode.exceptions.DataOverflowError) as error:
+            errors += 1
+            print(f"[QR ERROR] patient {patient_id}: {error}")
+    if errors:
+        print(f"[QR] {errors} erreur(s) : réessai au prochain démarrage.")
+        return
+    STATE_FILE.write_text(current_url, encoding="utf-8")
+    print("[QR] QR codes existants mis à jour.")
 
 
 def patient_event_from_message(body):
@@ -218,7 +302,9 @@ def consume(config):
 
 
 def main():
-    env_path = sys.argv[1] if len(sys.argv) > 1 else ".env"
+    options = [argument for argument in sys.argv[1:] if argument.startswith("--")]
+    paths = [argument for argument in sys.argv[1:] if not argument.startswith("--")]
+    env_path = paths[0] if paths else ".env"
     try:
         config = load_config(env_path)
     except (FileNotFoundError, ValueError) as error:
@@ -228,6 +314,10 @@ def main():
     print(f"[CONFIG] Queue      = {config['queue']}")
     print(f"[CONFIG] QR URL     = {config['web_url']}")
     print(f"[CONFIG] CDN root   = {config['cdn_root']}")
+    try:
+        refresh_existing_qr(config, force="--regenerate" in options)
+    except OSError as error:
+        print(f"[QR ERROR] Mise à jour des QR codes existants impossible : {error}")
     try:
         consume(config)
     except KeyboardInterrupt:
