@@ -236,6 +236,72 @@ input:focus {
     box-shadow: none;
 }
 
+.consultations {
+    margin-top: 34px;
+}
+
+.consultations h2 {
+    margin: 0 0 6px;
+    font-size: 1.3rem;
+}
+
+.consultation-card {
+    margin-top: 16px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.consultation-card h3 {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+}
+
+.doctor,
+.empty {
+    margin: 0 0 12px;
+    color: var(--muted);
+}
+
+.vitals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.vitals li {
+    padding: 7px 12px;
+    background: #dbeafe;
+    border-radius: 999px;
+    font-size: 0.92rem;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.prescription {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.prescription th,
+.prescription td {
+    padding: 9px 12px;
+    text-align: left;
+    border: 1px solid var(--border);
+}
+
+.prescription th {
+    color: #fff;
+    background: var(--primary);
+}
+
 @media (max-width: 620px) {
     .page-shell {
         padding: 14px;

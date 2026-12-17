@@ -43,13 +43,8 @@ SetEnv DB_PASSWORD ""
 SetEnv APP_REQUIRE_HTTPS 0
 ```
 
-Apache doit écouter sur un port différent de Tomcat. Pour XAMPP, utilisez le
-port 80 dans `C:/xampp/apache/conf/httpd.conf` :
-
-```apache
-Listen 80
-ServerName localhost:80
-```
+Demmarrer:
+- mysql et apach de xampp;
 
 Redémarrez Apache après ces modifications. La page PHP est disponible à l'URL :
 
@@ -67,3 +62,16 @@ Pour une base neuve, utilisez `App/database/base.sql`. Pour une base existante
 qui contient encore la colonne `utilisateur.identifiant`, exécutez une fois
 `App/database/migration_email_login.sql` après sauvegarde. Les comptes seront
 connectés avec `email` au lieu de `identifiant`.
+
+Comptes de test
+Rôle	Nom	Email	Mot de passe
+Médecin (id 1)	Dr Hery Rasolofo	hery.rasolofo@gmail.com	Medecin2026!
+Médecin (id 2)	Dr Volatiana Rakotomalala	volatiana.rakotomalala@gmail.com	Medecin2026!
+Patient (id 3)	Jean Rakoto	jean.rakoto@gmail.com	Patient2026!
+Patient (id 4)	Lalaina Randrianarisoa	lalaina.randrianarisoa@gmail.com	Patient2026!
+Patient (id 5)	Tiana Andrianaivo	tiana.andrianaivo@gmail.com	Patient2026!
+Patient (id 6)	Mamy Razafindrakoto	mamy.razafindrakoto@gmail.com	Patient2026!
+Patient (id 7)	Fara Ravelonarivo	fara.ravelonarivo@gmail.com	Patient2026!
+
+
+

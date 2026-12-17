@@ -12,6 +12,7 @@
         .actions { white-space: nowrap; }
         .btn { display: inline-block; padding: 6px 10px; text-decoration: none; border-radius: 4px; }
         .new { background: #16a34a; color: white; }
+        .consult { background: #2563eb; color: white; }
         .edit { background: #d97706; color: white; }
         .delete { background: #dc2626; color: white; border: none; cursor: pointer; }
         tbody tr[data-href] { cursor: pointer; }
@@ -21,7 +22,10 @@
 </head>
 <body>
     <h1>Gestion des patients</h1>
-    <p><a class="btn new" href="${pageContext.request.contextPath}/patient/new">Ajouter un patient</a></p>
+    <p>
+        <a class="btn new" href="${pageContext.request.contextPath}/patient/new">Ajouter un patient</a>
+        <a class="btn consult" href="${pageContext.request.contextPath}/consultation/new">Nouvelle consultation</a>
+    </p>
     <form action="${pageContext.request.contextPath}/logout" method="post">
         <button type="submit">Se déconnecter</button>
     </form>
@@ -55,6 +59,7 @@
                 <td><%= patient.getAdresse() == null ? "" : patient.getAdresse() %></td>
                 <td><%= patient.getSexeLibelle() %></td>
                 <td class="actions">
+                    <a class="btn consult" href="${pageContext.request.contextPath}/consultation/new?patientId=<%= patient.getId() %>">Consulter</a>
                     <a class="btn edit" href="${pageContext.request.contextPath}/patient/edit?id=<%= patient.getId() %>">Modifier</a>
                     <form action="${pageContext.request.contextPath}/patient/delete" method="post" style="display:inline">
                         <input type="hidden" name="id" value="<%= patient.getId() %>">
