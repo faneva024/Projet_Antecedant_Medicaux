@@ -146,8 +146,10 @@ def refresh_existing_qr(config, force=False):
         return
 
     ids = list_existing_qr_ids(config["cdn_root"])
-    if previous_url:
+    if previous_url and previous_url != current_url:
         print(f"[QR] Adresse modifiée ({previous_url} -> {current_url}).")
+    elif force:
+        print("[QR] Régénération forcée (--regenerate).")
     print(f"[QR] Régénération de {len(ids)} QR code(s) existant(s)...")
     errors = 0
     for patient_id in ids:
